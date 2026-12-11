@@ -1,2 +1,1 @@
-# Web_serv
-C++98 HTTP Web server made as a group project at 42Vienna
+*This project has been created as part of the 42 curriculum by vmanuyko, esazalor and dshirais*
