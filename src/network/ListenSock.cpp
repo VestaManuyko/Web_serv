@@ -6,9 +6,8 @@
 #include <cstring>
 #include <cerrno>
 #include <stdexcept>
-#include <stdlib.h>
 
-ListenSock::ListenSock(const std::pair<std::string, std::string> info)
+ListenSock::ListenSock(const std::pair<std::string, std::string>& info)
 	:_fd(-1),  _interface(info.first), _port(info.second)
 {
 }
@@ -22,9 +21,10 @@ ListenSock::~ListenSock()
 void ListenSock::build()
 {
 	struct addrinfo hints;
-	struct addrinfo *res;
-	int flag, err, reuse = 1;
-	char *interface = _interface.empty() ? NULL : _interface.c_str();
+	struct addrinfo *res, *rp;
+	int err = 0, index = 0, reuse = 1, fd = -1;
+	const char *interface = _interface.empty() ? NULL : _interface.c_str();
+	const char* errfunc[3] = {"socket", "setsockopt", "bind"};
 
 	memset(&hints, 0, sizeof(hints));
 	hints.ai_family = AF_UNSPEC;
@@ -32,40 +32,43 @@ void ListenSock::build()
 	hints.ai_flags = AI_PASSIVE;
 	hints.ai_protocol = 0;
 
-	flag = getaddrinfo(interface, _port.c_str(),&hints, &res);
-	if(flag != 0)
-		throw std::runtime_error(gai_strerror(flag));
+	err = getaddrinfo(interface, _port.c_str(),&hints, &res);
+	if(err)
+		throw std::runtime_error(_interface + ":" + _port + ";getaddrinfo:" + gai_strerror(err));
 
-	_fd = socket(res->ai_family, res->ai_socktype | SOCK_NONBLOCK | SOCK_CLOEXEC, res->ai_protocol);
-	if(_fd == -1)
+	for(rp = res; rp != NULL; rp = rp->ai_next)
 	{
-		err = errno;
-		freeaddrinfo(res);
-		throw std::runtime_error(strerror(err));
+		fd = socket(rp->ai_family, rp->ai_socktype | SOCK_NONBLOCK | SOCK_CLOEXEC, rp->ai_protocol);
+		if(fd == -1)
+		{
+			err = errno;
+			index = 0;
+			continue;
+		}
+		if(setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &reuse, sizeof(int)) < 0)
+		{
+			err = errno;
+			index = 1;
+			close(fd);
+			continue;
+		}
+		if(bind(fd, rp->ai_addr, rp->ai_addrlen) == 0)
+			break;
+		else
+		{
+			err = errno;
+			index = 2;
+		}
+		close(fd);
 	}
-
-	if(setsockopt(_fd, SOL_SOCKET, SO_REUSEADDR, &reuse, sizeof(int)) < 0)
-	{
-		err = errno;
-		freeaddrinfo(res);
-		throw std::runtime_error(strerror(err));
-	}
-
-	flag = bind(_fd, res->ai_addr, res->ai_addrlen);
-	if(flag != 0)
-	{
-		err = errno;
-		freeaddrinfo(res);
-		throw std::runtime_error(strerror(err));
-	}
-
 	freeaddrinfo(res);
-
-	flag = listen(_fd, LISTEN_BACKLOG);
-	if(flag != 0)
+	if (rp == NULL)
+		throw std::runtime_error(_interface + ":" + _port + ";" + errfunc[index] + ":" + strerror(err));
+	if(listen(fd, LISTEN_BACKLOG) != 0)
 	{
 		err = errno;
-		freeaddrinfo(res);
-		throw std::runtime_error(strerror(err));
+		close(fd);
+		throw std::runtime_error(_interface + ":" + _port + ";listen:" + strerror(err));
 	}
+	_fd = fd;
 }

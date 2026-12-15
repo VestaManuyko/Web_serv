@@ -9,7 +9,7 @@
 class ListenSock 
 {
 	public:
-		  ListenSock(const std::pair<std::string, std::string> info);
+		  ListenSock(const std::pair<std::string, std::string>& info);
 		  ~ListenSock();
 		  void build();
 
