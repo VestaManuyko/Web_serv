@@ -6,22 +6,21 @@
 
 #define LISTEN_BACKLOG 50
 
-class ListenSock 
+class ListenSock
 {
-	public:
-		  ListenSock(const std::pair<std::string, std::string>& info);
-		  ~ListenSock();
-		  void build();
+    public:
+        ListenSock(const std::pair<std::string, std::string>& info);
+        ~ListenSock();
+        void build();
 
-	private:
-		  ListenSock();
-		  ListenSock(const ListenSock& other);
-		  ListenSock& operator=(const ListenSock& other);
+    private:
+        ListenSock();
+        ListenSock(const ListenSock& other);
+        ListenSock& operator=(const ListenSock& other);
 
-		  int _fd;
-		  const std::string _interface;
-		  const std::string  _port;
-
+        int _fd;
+        const std::string _interface;
+        const std::string _port;
 };
 
 #endif

@@ -1,27 +1,29 @@
 #ifndef SERVER_HPP
-# define SERVER_HPP
+#define SERVER_HPP
 
-#include <set>
-#include <utility>
+#include "Config.hpp"
 #include "ListenSock.hpp"
+#include <map>
+#include <set>
+#include <vector>
 
-struct s_config 
-{
-	std::set<std::pair<std::string, std::string>> info;
-};
+typedef std::map<in_addr_t, serverBlock*> IP_Site;
 
 class Server
 {
-	public:
-		Server(struct s_config& info);
-		~Server();
+    public:
+        Server();
+        ~Server();
+        void prepListen();
 
-	private:
-		Server();
-		Server(const Server& other);
-		Server& operator=(const Server& other);
-		std::set<std::pair<std::string, std::string>> _location;
-		std::set<ListenSock> _listenSocks;
+    private:
+        Server(const Server& other);
+        Server& operator=(const Server& other);
+
+        std::vector<ListenSock*> _listenSocks;
+        std::map<in_port_t, IP_Site> portTab;
+
+        void prepPortTab(Config &);
 };
 
 #endif
