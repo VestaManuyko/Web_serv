@@ -23,7 +23,7 @@ class Server
         std::vector<ListenSock*> _listenSocks;
         std::map<in_port_t, IP_Site> portTab;
 
-        void prepPortTab(Config &);
+        void prepPortTab(const Config &);
 };
 
 #endif

@@ -1,26 +1,25 @@
 #ifndef LISTENSOCK_HPP
 #define LISTENSOCK_HPP
 
-#include <string>
-#include <utility>
+#include <netinet/in.h>
 
 #define LISTEN_BACKLOG 50
 
 class ListenSock
 {
-    public:
-        ListenSock(const std::pair<std::string, std::string>& info);
-        ~ListenSock();
-        void build();
+public:
+    ListenSock(const in_port_t port, const in_addr_t addr);
+    ~ListenSock();
+    void build();
 
-    private:
-        ListenSock();
-        ListenSock(const ListenSock& other);
-        ListenSock& operator=(const ListenSock& other);
+private:
+    ListenSock();
+    ListenSock(const ListenSock &other);
+    ListenSock &operator=(const ListenSock &other);
 
-        int _fd;
-        const std::string _interface;
-        const std::string _port;
+    int _fd;
+    const in_addr_t _interface;
+    const in_port_t _port;
 };
 
 #endif
