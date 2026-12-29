@@ -3,16 +3,18 @@
 
 #include <netinet/in.h>
 
-#define LISTEN_BACKLOG 50
+#define LISTEN_BACKLOG SOMAXCONN
 
 class ListenSock
 {
-public:
+  public:
     ListenSock(const in_port_t port, const in_addr_t addr);
     ~ListenSock();
     void build();
 
-private:
+    int getFd() const;
+
+  private:
     ListenSock();
     ListenSock(const ListenSock &other);
     ListenSock &operator=(const ListenSock &other);
